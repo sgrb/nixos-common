@@ -6,11 +6,11 @@
 # привычных пользовательских утилит.
 #
 # Файл — overlay: `import ./scripts.nix { inherit lib; }` даёт final: prev: {...}
-{ lib }:
 final: prev:
 let
   # file — путь к скрипту в репозитории; первая строка (shebang) отбрасывается,
   # потому что интерпретатор задаёт writeShellScriptBin.
+  lib = prev.lib;
   wrapScript = { name, file, runtimeInputs }:
     prev.writeShellScriptBin name ''
       export PATH="${lib.makeBinPath runtimeInputs}:$PATH"
@@ -20,15 +20,17 @@ let
   baseTools = with prev; [ coreutils bash ];
 in
 {
-  bump-nixpkgs = wrapScript {
-    name = "bump-nixpkgs";
-    file = ./scripts/bump-nixpkgs;
-    runtimeInputs = [ prev.nix prev.jq ] ++ baseTools;
-  };
+  custom = {
+    bump-nixpkgs = wrapScript {
+      name = "bump-nixpkgs";
+      file = ./scripts/bump-nixpkgs;
+      runtimeInputs = [ prev.nix prev.jq ] ++ baseTools;
+    };
 
-  mpi = wrapScript {
-    name = "mpi";
-    file = ./scripts/mpi;
-    runtimeInputs = with prev; [ bubblewrap nono pi-coding-agent nodejs ] ++ baseTools;
+    mpi = wrapScript {
+      name = "mpi";
+      file = ./scripts/mpi;
+      runtimeInputs = with prev; [ bubblewrap nono pi-coding-agent nodejs ] ++ baseTools;
+    };
   };
 }
