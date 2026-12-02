@@ -37,6 +37,7 @@
         nixd
         nix-output-monitor
         nvd
+        rom
     ];
 
     programs.nix-index.enable = true;
